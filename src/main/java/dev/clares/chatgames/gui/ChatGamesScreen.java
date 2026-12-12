@@ -53,7 +53,16 @@ public final class ChatGamesScreen extends Screen {
             games.setEnabled(!settings.get().enabled);notice=settings.get().enabled?"Activado para los próximos retos.":"En pausa; envíos pendientes cancelados.";rebuildWidgets();
         },"Pausa todas las respuestas sin cambiar los estados individuales.");
         button("Contador",x+half+6,y+146,half,20,()->minecraft.gui.setScreen(new CountdownSettingsScreen(this,settings,countdown)),"Panel superior, intervalo, notas y vista previa.");
-        button("Tiempo general",x,y+170,half,20,()->minecraft.gui.setScreen(new TimeEditorScreen(this,settings,null)),"Los intervalos propios de cada juego se conservan.");
+        int small=(half-4)/2;
+        button(half<180?"Tiempo":"Tiempo general",x,y+170,small,20,()->minecraft.gui.setScreen(new TimeEditorScreen(this,settings,null)),"Editar el tiempo general. Los intervalos propios de cada juego se conservan.");
+        Button roundChat=button("GG / a: "+(settings.get().roundChat?"sí":"no"),x+small+4,y+170,half-small-4,20,()->{
+            try {
+                games.setRoundChatEnabled(!settings.get().roundChat);
+                notice=settings.get().roundChat?"GG / a activado: mensajes al finalizar la ronda.":"GG / a desactivado; mensaje pendiente cancelado.";
+            }catch(RuntimeException e){notice="No se pudo guardar GG / a. Se conservó el ajuste anterior.";}
+            rebuildWidgets();
+        },"Mensajes de final de ronda: GG si ganas y a si no ganas, 1.5–2 segundos después del resultado. Desactivar cancela el mensaje pendiente. El cambio se guarda al pulsar.");
+        ((FlatButton)roundChat).selected(settings.get().roundChat);
         button("Avisos: "+(settings.get().stats?"sí":"no"),x+half+6,y+170,(half-4)/2,20,()->{
             boolean old=settings.get().stats;settings.get().stats=!old;try{settings.save();}catch(RuntimeException e){settings.get().stats=old;throw e;}notice="Avisos locales actualizados.";rebuildWidgets();
         },"Notificación local de respuesta enviada.");
@@ -113,6 +122,7 @@ public final class ChatGamesScreen extends Screen {
             details.add("Notas: "+(profile.countdown.sound?"sí":"no")+" · Volumen: "+Math.round(profile.countdown.volume*100)+"%");
             details.add("Vista: "+(profile.countdown.fullTime?"permanente":"últimos 10 s"));
             details.add("HUD: "+(profile.hud?"sí":"no")+" · Avisos: "+(profile.stats?"sí":"no"));
+            details.add("Chat al finalizar: "+(profile.roundChat==null?"conserva el ajuste actual":profile.roundChat?"GG / a activado":"desactivado"));
             details.add("La pausa general, la IA y tus diccionarios se conservan.");
             minecraft.gui.setScreen(new InfoScreen(this,"Perfil · "+selectedProfile,details));
         },"Consulta todos los ajustes de este perfil antes de aplicarlo.");
@@ -155,7 +165,7 @@ public final class ChatGamesScreen extends Screen {
         int w=layout.width()-24,x=layout.x()+12,y=layout.y();
         text(g,"CHATGAMES",12,10,w,GuiTheme.GOLD);
         String badge=settings.get().enabled?"ACTIVO":"EN PAUSA";g.text(font,badge,x+w-font.width(badge),y+10,settings.get().enabled?GuiTheme.GREEN:GuiTheme.RED);
-        text(g,"Infection Server · 1.4.3 · "+TABS[tab],12,24,w,GuiTheme.MUTED);
+        text(g,"Infection Server · 1.4.10 · "+TABS[tab],12,24,w,GuiTheme.MUTED);
         if(tab==0) {
             var s=games.history().summary();int mw=(w-12)/3;
             metric(g,x,y+74,mw,"Retos",Integer.toString(s.rounds()));metric(g,x+mw+6,y+74,mw,"Con envío",Integer.toString(s.answered()));metric(g,x+2*(mw+6),y+74,mw,"Media envío",seconds(s.averageMs()));

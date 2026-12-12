@@ -1,6 +1,7 @@
 package dev.clares.chatgames;
 
 import dev.clares.chatgames.command.ClientCommands;
+import dev.clares.chatgames.chat.WelcomeController;
 import dev.clares.chatgames.config.ConfigManager;
 import dev.clares.chatgames.game.GameManager;
 import dev.clares.chatgames.hud.ChatGamesHud;
@@ -32,11 +33,12 @@ public final class ChatGamesUniversalHelperClient implements ClientModInitialize
         Consumer<String> feedback=msg -> client.execute(() -> {if(client.player!=null)client.gui.hud.getChat().addClientSystemMessage(Component.literal("[CGH] "+msg));});
         GameManager manager=new GameManager(config,client,feedback);
         CountdownController countdown=new CountdownController(config);
+        WelcomeController welcome=new WelcomeController();
         Path log="auto".equalsIgnoreCase(config.get().logPath)?dir.resolve("logs/latest.log"):Path.of(config.get().logPath);
         LogWatcher watcher=new LogWatcher(log,line->{countdown.observe(line);manager.onLog(line);}); watcher.start();
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {if(!overlay){countdown.observe(message.getString());manager.onRich(message);}});
-        ClientPlayConnectionEvents.JOIN.register((handler,sender,c) -> {countdown.joined();manager.resetServer(handler.getConnection().getRemoteAddress().toString());});
-        ClientPlayConnectionEvents.DISCONNECT.register((handler,c) -> {countdown.disconnected();manager.resetServer("");});
+        ClientPlayConnectionEvents.JOIN.register((handler,sender,c) -> {countdown.joined();welcome.joined();manager.resetServer(handler.getConnection().getRemoteAddress().toString());});
+        ClientPlayConnectionEvents.DISCONNECT.register((handler,c) -> {countdown.disconnected();welcome.disconnected();manager.resetServer("");});
         ClientLifecycleEvents.CLIENT_STOPPING.register(c -> {watcher.close();manager.close();});
         Consumer<Component> styledFeedback=msg -> client.execute(() -> {
             if(client.player!=null)client.gui.hud.getChat().addClientSystemMessage(Component.literal("[CGH] ").append(msg));
@@ -56,6 +58,7 @@ public final class ChatGamesUniversalHelperClient implements ClientModInitialize
                 manager.setEnabled(!config.get().enabled);feedback.accept(config.get().enabled?"Respuestas activadas (H).":"Respuestas en pausa (H). Pendientes cancelados.");
             }
             gui.tick(c);
+            welcome.tick(c);
         });
         ClientTickEvents.END_CLIENT_TICK.register(countdown::tick);
         new ClientCommands(config,manager,watcher,feedback,styledFeedback,gui::requestOpen,countdown.clock()).register();

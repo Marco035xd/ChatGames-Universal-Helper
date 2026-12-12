@@ -13,6 +13,7 @@ public final class GameDetector {
     private static final Pattern MATH_PROMPT=Pattern.compile("(?iu)^resuelve este problema\\s*[:：]?\\s*(.*)$");
     private static final Pattern MATH_TEXT=Pattern.compile("[\\d.\\s()+*/%^×÷−–—xX·✕-]+");
     private static final Pattern NEW_RESULT=Pattern.compile("(?iu)^¡?[a-z0-9_]{1,16}\\s+respondi[oó]\\s+(.{1,80}?)\\s+en\\s+\\d+(?:[.,]\\d+)?\\s*s\\.[! ]*$");
+    private static final Pattern TIMEOUT_RESULT=Pattern.compile("(?iu)^termin[oó] el tiempo\\.\\s+respuesta:\\s+(.{1,80}?)\\.[! ]*$");
     private static final Pattern LEVEL=Pattern.compile("(?iu)^\\((f[aá]cil|normal|experto)\\)$");
     private static final Pattern VARIABLE = Pattern.compile("(?i)(?<![\\p{L}\\d])([\\d.xX+*×·✕−–—\\-\\s]+\\s*=\\s*[\\d.xX+*×·✕−–—\\-\\s]+)(?![\\p{L}\\d])");
     private static final Pattern RANGE = Pattern.compile("(?i)(?:entre|between|from)\\s+(\\d+)\\s+(?:y|and|to|a)\\s+(\\d+)");
@@ -28,6 +29,7 @@ public final class GameDetector {
     public static boolean banner(String s) { return normalized(s).matches("(?s).*(?:minijuego|mini.?game|chat.?game|desafio|challenge).*" ) || normalized(s).matches("(?s).*\\b(?:tienes|you have)\\s+\\d+\\s+(?:segundos|seconds).*" ); }
     public static boolean winner(String s) {
         if(playerChat(s)||s.stripLeading().startsWith("[CGH]"))return false;
+        if(RoundResult.parse(s).isPresent())return true;
         for(String line:s.split("\\R"))if(NEW_RESULT.matcher(line.strip()).matches()||normalized(line).strip().matches("recibio los premios de (?:facil|normal|experto)\\."))return true;
         return normalized(s).matches("(?s).*(?:respondio primero|fue recompensado|answered first|winner|tiempo agotado|time is up|time['’]s up|nadie respondio|no one answered|has won|ganador|(?:was|is) (?:the )?(?:first|fastest) (?:player )?to (?:answer|type|write|get|fill|complete|unscramble|unreverse|solve)|answered .{0,100}correctly|successfully (?:unscrambled|unreversed|solved)|has (?:correctly |successfully )?(?:unscrambled|unreversed|completed|solved)|fue (?:el )?(?:primero|mas rapido) en (?:responder|escribir|poner en orden|ordenar|completar|obtener)|respondio correctamente:|(?:el )?(?:juego|evento)(?: de [^!\\n]{1,50})? (?:ha|se ha) terminado|la respuesta correcta (?:era|es)|respuesta correcta:|the correct answer was|(?:game|event) (?:is |has |was )?(?:now )?(?:over|ended|expired|cancelled|canceled)).*");
     }
@@ -41,6 +43,8 @@ public final class GameDetector {
         for(String part:line.split("\\R")) {
             Matcher result=NEW_RESULT.matcher(part.strip());
             if(result.matches())return Optional.of(result.group(1).strip());
+            Matcher timeout=TIMEOUT_RESULT.matcher(part.strip());
+            if(timeout.matches())return Optional.of(timeout.group(1).strip());
         }
         for (Pattern pattern:new Pattern[]{QUOTED_ANSWER,ANNOUNCED_ANSWER,SOLVED_ANSWER}) {
             Matcher matcher=pattern.matcher(line);

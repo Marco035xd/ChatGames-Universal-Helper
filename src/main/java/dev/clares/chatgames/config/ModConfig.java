@@ -12,6 +12,7 @@ public final class ModConfig {
     public boolean debug = false;
     public boolean stats = false;
     public boolean hud = true;
+    public boolean roundChat = true;
     public String logPath = "auto";
     public Delay delay = new Delay();
     public Map<String, Delay> gameDelays = new LinkedHashMap<>();

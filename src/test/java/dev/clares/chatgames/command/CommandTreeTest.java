@@ -9,11 +9,12 @@ class CommandTreeTest {
     @Test void suggestsCommandsModesTogglesAndHelpPages() throws Exception {
         CommandDispatcher<Object> dispatcher=new CommandDispatcher<>();
         dispatcher.register(CommandTree.build(command->1));
-        assertEquals(Set.of("on","off","help","status","testlog","last","cache","ai","debug","stats","game","settime","test","simulate","gui","menu","countdown","pause","resume","report","history","profile","hud"),suggest(dispatcher,"cgedit "));
+        assertEquals(Set.of("on","off","help","status","testlog","last","cache","ai","debug","stats","game","settime","test","simulate","gui","menu","countdown","pause","resume","report","history","profile","hud","roundchat"),suggest(dispatcher,"cgedit "));
         assertEquals(Set.of("help","history","hud"),suggest(dispatcher,"cgedit h"));
         assertEquals(Set.of("unreverse","unscramble"),suggest(dispatcher,"cgedit game un"));
         assertEquals(Set.of("on","off"),suggest(dispatcher,"cgedit game unscramble "));
         assertEquals(Set.of("on","off"),suggest(dispatcher,"cgedit stats "));
+        assertEquals(Set.of("on","off","status"),suggest(dispatcher,"cgedit roundchat "));
         assertEquals(Set.of("1","2","3","4"),suggest(dispatcher,"cgedit help "));
         assertEquals(Set.of("stats"),suggest(dispatcher,"cgedit cache "));
         assertTrue(suggest(dispatcher,"cgedit settime ").containsAll(Set.of("math","variable","fillout","random")));
@@ -27,7 +28,7 @@ class CommandTreeTest {
         List<String> executed=new ArrayList<>();
         CommandDispatcher<Object> dispatcher=new CommandDispatcher<>();
         dispatcher.register(CommandTree.build(command->{executed.add(command);return 1;}));
-        for(String command:List.of("gui","menu","on","off","help 2","game trivia on","test unscramble uMics icsD","test trivia ¿En qué planeta vivimos?","simulate You have 20 seconds to unscramble: `Cperere`","settime 2s","settime random 1.8s 2.4s")) {
+        for(String command:List.of("gui","menu","on","off","help 2","roundchat on","roundchat off","roundchat status","game trivia on","test unscramble uMics icsD","test trivia ¿En qué planeta vivimos?","simulate You have 20 seconds to unscramble: `Cperere`","settime 2s","settime random 1.8s 2.4s")) {
             assertEquals(1,dispatcher.execute("cgedit "+command,new Object()));
             assertEquals(command,executed.getLast());
         }

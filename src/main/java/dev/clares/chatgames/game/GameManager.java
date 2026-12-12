@@ -11,6 +11,8 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import java.util.function.LongSupplier;
 
 public final class GameManager implements AutoCloseable {
     private final ConfigManager config;
@@ -19,6 +21,8 @@ public final class GameManager implements AutoCloseable {
     private final Consumer<Runnable> clientThread;
     private final BooleanSupplier playerReady;
     private final AnswerSender sender;
+    private final Supplier<String> playerName;
+    private final LongSupplier roundMessageDelay;
     private final CompletableFuture<WordSolver> words;
     private final TriviaSolver trivia;
     private final AIProvider ai;
@@ -37,12 +41,23 @@ public final class GameManager implements AutoCloseable {
     private long bufferEpoch;
     private ChallengeBuffer simulationBuffer;
     private volatile ScheduledFuture<?> pending;
+    private ScheduledFuture<?> pendingRoundMessage;
+    private RoundMessage roundMessage;
+    private record RoundMessage(GameSession session,String text,String player,String server,long delayMs) { }
     private volatile String serverKey="";
     public GameManager(ConfigManager config,Minecraft client,Consumer<String> output) {
-        this(config,output,task->client.execute(task),()->client.player!=null,new ChatAnswerSender(client));
+        this(config,output,task->client.execute(task),()->client.player!=null,new ChatAnswerSender(client),
+            ()->client==null||client.player==null?"":client.player.getGameProfile().name());
     }
     GameManager(ConfigManager config,Consumer<String> output,Consumer<Runnable> clientThread,BooleanSupplier playerReady,AnswerSender sender) {
+        this(config,output,clientThread,playerReady,sender,()->"");
+    }
+    GameManager(ConfigManager config,Consumer<String> output,Consumer<Runnable> clientThread,BooleanSupplier playerReady,AnswerSender sender,Supplier<String> playerName) {
+        this(config,output,clientThread,playerReady,sender,playerName,()->ThreadLocalRandom.current().nextLong(1500,2001));
+    }
+    GameManager(ConfigManager config,Consumer<String> output,Consumer<Runnable> clientThread,BooleanSupplier playerReady,AnswerSender sender,Supplier<String> playerName,LongSupplier roundMessageDelay) {
         this.config=config;this.output=output;this.clientThread=clientThread;this.playerReady=playerReady;this.sender=sender;
+        this.playerName=playerName;this.roundMessageDelay=roundMessageDelay;
         profiles=new dev.clares.chatgames.config.ProfileStore(config);
         words=CompletableFuture.supplyAsync(() -> new WordSolver(config.dir()),aiPool);
         trivia=new TriviaSolver(config.dir()); ai=new HttpAIProvider(config.get().ai);
@@ -54,7 +69,7 @@ public final class GameManager implements AutoCloseable {
     public void applyProfile(String name) {
         if(name!=null)profiles.read(name);
         synchronized(responseLock) {
-            automationEpoch.incrementAndGet();cancel();
+            automationEpoch.incrementAndGet();cancelRoundMessage();cancel();
             if(name==null)profiles.undo();else profiles.load(name);
             queue.execute(()->{if(current!=null&&current.automationEpoch!=automationEpoch.get())cancel();buffer=null;completedSession=null;seen.clear();sentAnswers.clear();});
         }
@@ -102,6 +117,7 @@ public final class GameManager implements AutoCloseable {
             if (config.get().enabled==enabled) return;
             config.get().enabled=enabled;
             automationEpoch.incrementAndGet();
+            cancelRoundMessage();
             cancel();
             queue.execute(() -> {cancel();buffer=null;completedSession=null;seen.clear();sentAnswers.clear();});
         }
@@ -112,6 +128,7 @@ public final class GameManager implements AutoCloseable {
             config.get().games.put(type.name().toLowerCase(Locale.ROOT),enabled);
             if (!enabled) {
                 gameEpochs.merge(type,1L,Long::sum);
+                if(roundMessage!=null&&roundMessage.session().type==type)cancelRoundMessage();
                 if(current!=null && current.type==type)cancel();
             }
             queue.execute(() -> {
@@ -135,7 +152,7 @@ public final class GameManager implements AutoCloseable {
         if (seen.putIfAbsent(key,System.currentTimeMillis()) != null) return false;
         synchronized(responseLock) {
             if(epoch!=automationEpoch.get() || !config.get().enabled || !config.get().game(t.name()))return false;
-            cancel(); completedSession=null; current=new GameSession(); current.type=t; current.question=line; current.answer=value; current.source="COMPONENT"; current.confidence=DetectionConfidence.HIGH; current.status=GameState.WAITING; last=current;
+            cancelRoundMessage();cancel(); completedSession=null; current=new GameSession(); current.type=t; current.question=line; current.answer=value; current.source="COMPONENT"; current.confidence=DetectionConfidence.HIGH; current.status=GameState.WAITING; last=current;
             tagSession(current,epoch);
             current.difficulty=GameDetector.difficulty((buffer==null?"":buffer.text()+"\n")+line);buffer=null;
             current.receivedAtNanos=receivedAt;current.responseDelayMs=delay(t,current.difficulty);
@@ -152,7 +169,7 @@ public final class GameManager implements AutoCloseable {
         if (line.startsWith("[CGH]") || GameDetector.playerChat(line))return;
         if(buffer!=null && buffer.expired(System.currentTimeMillis()))buffer=null;
         if (GameDetector.administrative(line)) {
-            cancel();buffer=null;completedSession=null;seen.clear();sentAnswers.clear();return;
+            cancelRoundMessage();cancel();buffer=null;completedSession=null;seen.clear();sentAnswers.clear();return;
         }
         debug("Log message: "+line);
         if (GameDetector.winner(line)) {
@@ -161,7 +178,10 @@ public final class GameManager implements AutoCloseable {
             GameSession completed=System.currentTimeMillis()-completedAt<5000?completedSession:null;
             if (completed!=null) GameDetector.announcedAnswer(line).ifPresent(solution->remember(completed,solution));
             debug("Winner detected");buffer=null;cancel();
-            if(completed!=null)history.finish(completed,GameDetector.announcedAnswer(line).orElse(""));
+            if(completed!=null) {
+                history.finish(completed,GameDetector.announcedAnswer(line).orElse(""));
+                RoundResult.parse(line).ifPresent(result->scheduleRoundMessage(completed,result,receivedAt));
+            }
             return;
         }
         if (GameDetector.capitalizationHint(line)) {
@@ -208,7 +228,7 @@ public final class GameManager implements AutoCloseable {
         String key=serverKey+"|"+detected.type()+"|"+TriviaSolver.normalize(detected.question());
         if (seen.containsKey(key)) return;
         seen.put(key,System.currentTimeMillis());
-        cancel();completedSession=null;
+        cancelRoundMessage();cancel();completedSession=null;
         GameSession s=new GameSession(); s.type=detected.type(); s.question=detected.question(); s.normalizedQuestion=key; s.confidence=detected.confidence(); s.status=GameState.SOLVING; current=last=s;
         tagSession(s,epoch);s.wordContext=GameDetector.wordContext(b.text());
         s.difficulty=GameDetector.difficulty(b.text());
@@ -267,6 +287,43 @@ public final class GameManager implements AutoCloseable {
         }
     }
     private long delay(GameType type,String difficulty) {return config.get().delayFor(type.name(),difficulty).sampleMillis();}
+    public void setRoundChatEnabled(boolean enabled) {
+        synchronized(responseLock) {
+            boolean old=config.get().roundChat;config.get().roundChat=enabled;
+            try{config.save();}catch(RuntimeException e){config.get().roundChat=old;throw e;}
+            if(!enabled)cancelRoundMessage();
+        }
+    }
+    private void scheduleRoundMessage(GameSession session,RoundResult result,long receivedAt) {
+        synchronized(responseLock) {
+            if(session.roundMessageHandled)return;
+            session.roundMessageHandled=true;
+            String name=playerName.get();
+            if(!config.get().roundChat||!canRespond(session)||name==null||name.isBlank())return;
+            cancelRoundMessage();
+            RoundMessage plan=new RoundMessage(session,result.messageFor(name),name,serverKey,roundMessageDelay.getAsLong());
+            roundMessage=plan;
+            long remaining=Math.max(0,plan.delayMs()-TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-receivedAt));
+            pendingRoundMessage=queue.schedule(()->clientThread.accept(()->{
+                synchronized(responseLock) {
+                    if(roundMessage!=plan)return;
+                    roundMessage=null;
+                    if(!config.get().roundChat||!canRespond(session)||!playerReady.getAsBoolean()
+                            ||!plan.server().equals(serverKey)||!plan.player().equalsIgnoreCase(playerName.get()))return;
+                    boolean sent=false;
+                    try{sent=sender.send(plan.text());}catch(RuntimeException ignored) { }
+                    debug(sent?"Round chat sent: "+plan.text():"Round chat cancelled");
+                }
+            }),remaining,TimeUnit.MILLISECONDS);
+            debug("Round chat scheduled: "+plan.text()+" / Delay: "+plan.delayMs()+"ms");
+        }
+    }
+    private void cancelRoundMessage() {
+        synchronized(responseLock) {
+            if(pendingRoundMessage!=null)pendingRoundMessage.cancel(false);
+            roundMessage=null;
+        }
+    }
     private void schedule(GameSession s,Callable<Boolean> send) {
         if(s==null)return;
         long ms;
@@ -309,7 +366,10 @@ public final class GameManager implements AutoCloseable {
         }),ms,TimeUnit.MILLISECONDS);
     }
     public void cancel() { synchronized(responseLock) {if (pending!=null) pending.cancel(false); if (current!=null && current.status!=GameState.FINISHED) {history.update(current,current.guesses>0?"Enviada; sesión cerrada":"Cancelada");current.cancelSend();debug("Scheduled response cancelled");} current=null;} }
-    public void resetServer(String server) {queue.execute(() -> {cancel();buffer=null;completedSession=null;seen.clear();sentAnswers.clear();serverKey=server;});}
+    public void resetServer(String server) {
+        synchronized(responseLock){automationEpoch.incrementAndGet();cancelRoundMessage();cancel();}
+        queue.execute(() -> {cancel();buffer=null;completedSession=null;seen.clear();sentAnswers.clear();serverKey=server;});
+    }
     public void simulate(String line) {queue.execute(() -> {
         if (GameDetector.winner(line)) { simulationBuffer=null; output.accept("Simulación cancelada por ganador"); return; }
         if (simulationBuffer==null || GameDetector.banner(line) && simulationBuffer.size()>0) simulationBuffer=new ChallengeBuffer();
@@ -321,5 +381,8 @@ public final class GameManager implements AutoCloseable {
         },()->output.accept("Simulación: esperando más líneas"));
     });}
     private void debug(String text) {if(config.get().debug) output.accept(text);}
-    @Override public void close() {queue.shutdownNow();aiPool.shutdownNow();}
+    @Override public void close() {
+        synchronized(responseLock){automationEpoch.incrementAndGet();cancelRoundMessage();cancel();}
+        queue.shutdownNow();aiPool.shutdownNow();
+    }
 }

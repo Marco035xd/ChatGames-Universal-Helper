@@ -9,6 +9,7 @@ public final class GameSession {
     public long receivedAtNanos=System.nanoTime(), responseDelayMs;
     public long sentAfterMs=-1;
     public boolean firstSendScheduled;
+    public boolean roundMessageHandled;
     public long automationEpoch, gameEpoch;
     public String wordContext = "";
     public volatile GameState status = GameState.DETECTED;

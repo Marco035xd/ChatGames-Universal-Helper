@@ -13,6 +13,7 @@ public final class ProfileStore {
         public Map<String,Boolean> games;
         public ModConfig.Countdown countdown;
         public boolean hud,stats;
+        public Boolean roundChat;
     }
     private final ConfigManager settings;
     private final Path directory;
@@ -73,13 +74,14 @@ public final class ProfileStore {
         p.difficultyDelays=c.copyDifficultyDelays();
         synchronized(c.games){p.games=new LinkedHashMap<>(c.games);}
         p.countdown=ConfigManager.GSON.fromJson(ConfigManager.GSON.toJson(c.countdown),ModConfig.Countdown.class);
-        p.hud=c.hud;p.stats=c.stats;return p;
+        p.hud=c.hud;p.stats=c.stats;p.roundChat=c.roundChat;return p;
     }
     private void install(Profile p) {
         ModConfig c=settings.get();
         synchronized(c){c.delay=p.delay.copy();c.gameDelays.clear();p.gameDelays.forEach((k,v)->c.gameDelays.put(k,v.copy()));
             c.difficultyDelays.clear();p.difficultyDelays.forEach((game,levels)->levels.forEach((level,d)->c.setDifficultyDelay(game,level,d)));
-            c.games.clear();c.games.putAll(p.games);c.countdown=p.countdown;c.hud=p.hud;c.stats=p.stats;}
+            c.games.clear();c.games.putAll(p.games);c.countdown=p.countdown;c.hud=p.hud;c.stats=p.stats;
+            if(p.roundChat!=null)c.roundChat=p.roundChat;}
     }
     /** Called while the manager holds its response lock, after invalidating old sends. */
     public synchronized void load(String name) {apply(read(name));}

@@ -25,6 +25,10 @@ class RecentServerLogsTest {
             case "141" -> new Expected(Map.of("2026-11-24-2.log.gz",17,"2026-11-24-3.log.gz",6),12,11,4);
             case "142" -> new Expected(Map.of("2026-11-25-2.log.gz",1,"2026-11-26-1.log.gz",6),4,3,1);
             case "143" -> new Expected(Map.of("2026-11-26-2.log.gz",16),11,5,4);
+            case "148" -> new Expected(Map.of("2026-11-27-6.log.gz",0,"2026-11-28-1.log.gz",5,"2026-11-28-2.log.gz",23),14,14,7);
+            case "1410" -> new Expected(Map.of("2026-12-07-1.log.gz",0,"2026-12-07-2.log.gz",0,"2026-12-07-3.log.gz",1,
+                "2026-12-08-1.log.gz",1,"2026-12-08-2.log.gz",2,"2026-12-09-1.log.gz",1,
+                "2026-12-10-1.log.gz",2,"2026-12-10-2.log.gz",24,"2026-12-11-1.log.gz",0),15,16,6);
             default -> throw new IllegalArgumentException("Unknown corpus: "+version);
         };
     }
@@ -33,7 +37,7 @@ class RecentServerLogsTest {
             return ConfigManager.GSON.fromJson(reader,new TypeToken<List<Round>>(){}.getType());
         }
     }
-    @ParameterizedTest @ValueSource(strings={"141","142","143"})
+    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410"})
     void completeRoundsKeepTheirConfirmedAnswersAndLevels(String version) throws Exception {
         var settings=new ConfigManager(temp);var trivia=new TriviaSolver(settings.dir());var corpus=rounds(version);
         var expected=expected(version);
@@ -51,9 +55,10 @@ class RecentServerLogsTest {
         }
         assertTrue(trivia.answer("Plata").isEmpty(),"An orphan result must not create a question");
     }
-    @ParameterizedTest @ValueSource(strings={"141","142","143"})
+    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410"})
     void newBankReachesExistingInstallationsWithoutChangingLevelTimesOrPersonalFiles(String version) throws Exception {
         var settings=new ConfigManager(temp);var c=settings.get();c.enabled=false;c.games.put("trivia",false);
+        c.roundChat=false;
         c.setDelay("math",ModConfig.Delay.fixed(45000));c.setDelay("trivia",ModConfig.Delay.random(2700,2900));
         c.setDifficultyDelay("math","expert",ModConfig.Delay.random(20000,30000));
         c.setDifficultyDelay("trivia","normal",ModConfig.Delay.fixed(7500));
@@ -72,13 +77,14 @@ class RecentServerLogsTest {
         assertEquals("Respuesta propia",solver.answer(added.getFirst().question).orElseThrow());
         assertEquals("Respuesta personal",solver.answer("Pregunta personal").orElseThrow());assertEquals("Aprendida",solver.answer("Pregunta aprendida").orElseThrow());
         assertFalse(loaded.get().enabled);assertFalse(loaded.get().game("trivia"));assertFalse(loaded.get().hud);assertTrue(loaded.get().stats);
+        assertFalse(loaded.get().roundChat);
         assertEquals(45000,loaded.get().delayFor("math").sampleMillis());assertEquals(2700,loaded.get().delayFor("trivia").minMs);assertEquals(2900,loaded.get().delayFor("trivia").maxMs);
         assertEquals(20000,loaded.get().delayFor("math","Experto").minMs);assertEquals(30000,loaded.get().delayFor("math","Experto").maxMs);
         assertEquals(7500,loaded.get().delayFor("trivia","Normal").sampleMillis());
         assertEquals(729,loaded.get().countdown.totalSeconds());assertFalse(loaded.get().countdown.sound);
         for(var entry:files.entrySet())assertEquals(entry.getValue(),Files.readString(entry.getKey()));
     }
-    @ParameterizedTest @ValueSource(strings={"141","142","143"})
+    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410"})
     void liveAndLogCopiesUseTheirLevelIntervalAndServerResultsCancelPendingReplies(String version) throws Exception {
         var settings=new ConfigManager(temp);settings.get().setDelay("",ModConfig.Delay.fixed(60000));
         for(String game:List.of("math","trivia"))for(var level:GameDifficulty.values())
@@ -90,8 +96,10 @@ class RecentServerLogsTest {
         })) {
             int count=0;
             for(var r:rounds(version)) {
+                // Actual rounds are minutes apart; replaying the fixture must age the one-minute dedup window.
+                agePreviousDetections(manager);
                 for(String line:r.prompt.split("\\R"))manager.onRich(Component.literal(line));barrier(manager);
-                var session=manager.current();assertNotNull(session);assertEquals(r.answer,session.answer);assertEquals(r.difficulty,session.difficulty);
+                var session=manager.current();assertNotNull(session,r.sourceFile+":"+r.promptLine);assertEquals(r.answer,session.answer);assertEquals(r.difficulty,session.difficulty);
                 assertEquals(settings.get().delayFor(r.type,r.difficulty).minMs,session.responseDelayMs);
                 long deadline=session.scheduledSendTime,scheduledVersion=session.scheduleVersion;
                 for(String line:r.prompt.split("\\R"))manager.onLog(line);barrier(manager);
@@ -107,5 +115,16 @@ class RecentServerLogsTest {
     private static void barrier(GameManager manager) throws Exception {
         var field=GameManager.class.getDeclaredField("queue");field.setAccessible(true);
         ((ScheduledExecutorService)field.get(manager)).submit(()->{}).get(10,TimeUnit.SECONDS);
+    }
+    @SuppressWarnings("unchecked")
+    private static void agePreviousDetections(GameManager manager) throws Exception {
+        var executor=GameManager.class.getDeclaredField("queue");executor.setAccessible(true);
+        var seen=GameManager.class.getDeclaredField("seen");seen.setAccessible(true);
+        var flush=GameManager.class.getDeclaredMethod("flush");flush.setAccessible(true);
+        var detections=(Map<String,Long>)seen.get(manager);
+        ((ScheduledExecutorService)executor.get(manager)).submit(()->{
+            detections.replaceAll((key,time)->time-60001);
+            try{flush.invoke(manager);}catch(ReflectiveOperationException e){throw new AssertionError(e);}
+        }).get(10,TimeUnit.SECONDS);
     }
 }

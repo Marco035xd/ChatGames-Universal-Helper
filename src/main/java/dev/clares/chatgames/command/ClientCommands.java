@@ -29,6 +29,11 @@ public final class ClientCommands {
                 }
                 case "on","off","pause","resume" -> {boolean value=p[0].equalsIgnoreCase("on")||p[0].equalsIgnoreCase("resume");games.setEnabled(value);say.accept(value?"Respuestas automáticas: ACTIVADAS. Esperando el próximo juego.":"Respuestas automáticas: DESACTIVADAS. Envíos pendientes cancelados.");}
                 case "profile" -> profile(p);
+                case "roundchat" -> {
+                    if(p.length>2)throw new IllegalArgumentException();
+                    if(p.length==2&&!p[1].equalsIgnoreCase("status"))games.setRoundChatEnabled(toggle(p,1));
+                    say.accept("Chat al finalizar: "+(c.roundChat?"ACTIVADO":"DESACTIVADO")+" · GG si ganas; a si no ganas · espera de 1.5–2 s tras el resultado.");
+                }
                 case "report" -> {
                     var s=games.history().summary();say.accept("Sesión: "+s.rounds()+" retos · "+s.answered()+" con envío · "+s.pending()+" pendientes · media "+RoundHistory.seconds(s.averageMs()));
                     say.accept("Hasta 100 retos de esta ejecución. Enviar no confirma ganar.");
@@ -65,7 +70,8 @@ public final class ClientCommands {
             case "show" -> {var profile=store.read(p[2]);say.accept("Perfil "+p[2]+" · General: "+dev.clares.chatgames.gui.TimeDraft.describe(profile.delay));
                 for(var type:GameType.values()){String key=type.name().toLowerCase(Locale.ROOT);if(profile.games.containsKey(key)||profile.gameDelays.containsKey(key))say.accept(dev.clares.chatgames.gui.GameCatalog.title(type)+": "+(profile.games.getOrDefault(key,false)?"activo":"pausado")+" · "+dev.clares.chatgames.gui.TimeDraft.describe(profile.gameDelays.getOrDefault(key,profile.delay)));}
                 profile.difficultyDelays.forEach((game,levels)->levels.forEach((level,d)->say.accept(game+" · "+GameDifficulty.parse(level).orElseThrow().label()+": "+dev.clares.chatgames.gui.TimeDraft.describe(d))));
-                say.accept("Contador: "+CountdownClock.formatTime(profile.countdown.totalSeconds())+" · HUD: "+(profile.hud?"sí":"no")+" · Avisos: "+(profile.stats?"sí":"no"));}
+                say.accept("Contador: "+CountdownClock.formatTime(profile.countdown.totalSeconds())+" · HUD: "+(profile.hud?"sí":"no")+" · Avisos: "+(profile.stats?"sí":"no"));
+                say.accept("Chat al finalizar: "+(profile.roundChat==null?"conserva el ajuste actual":profile.roundChat?"GG / a activado":"desactivado"));}
             case "load" -> {games.applyProfile(p[2]);say.accept("Perfil aplicado: "+p[2]+". Pendientes cancelados. Deshacer: /cgedit profile undo");}
             case "undo" -> {games.applyProfile(null);say.accept("Configuración anterior restaurada.");}
             case "delete" -> {store.read(p[2]);if(p.length<4||!p[3].equals("confirm"))say.accept("Para eliminarlo: /cgedit profile delete "+p[2]+" confirm");else {store.delete(p[2]);say.accept("Perfil eliminado: "+p[2]);}}

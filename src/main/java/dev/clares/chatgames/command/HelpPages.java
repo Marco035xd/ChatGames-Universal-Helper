@@ -13,7 +13,8 @@ public final class HelpPages {
             new Entry("/cgedit status", "Comprueba si el mod y la lectura del chat están activos."),
             new Entry("/cgedit last", "Muestra el último reto, la respuesta y su estado."),
             new Entry("/cgedit game <tipo> on/off", "Activa o pausa un modo. Ejemplo: /cgedit game unscramble on"),
-            new Entry("/cgedit stats on/off", "Muestra u oculta los avisos locales. Para apagar las respuestas usa /cgedit off.")
+            new Entry("/cgedit stats on/off", "Muestra u oculta los avisos locales. Para apagar las respuestas usa /cgedit off."),
+            new Entry("/cgedit roundchat on/off/status", "GG si ganas; a si termina sin que ganes. Un solo mensaje público, 1.5–2 segundos después del resultado. La pausa general también lo detiene.")
         )),
         new Page("Tiempos por juego", List.of(
             new Entry("/cgedit countdown · /cgedit countdown interval 8 1", "Contador superior en minutos:segundos. Actívalo con countdown on; cambia su vista con countdown view full o last10. Ajustes también en la GUI."),

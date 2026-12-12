@@ -23,6 +23,8 @@ public final class CommandTree {
         root.then(LiteralArgumentBuilder.<S>literal("ai").executes(ctx->run.applyAsInt("ai status"))
             .then(LiteralArgumentBuilder.<S>literal("status").executes(ctx->run.applyAsInt("ai status"))));
         for (String name:new String[]{"debug","stats","hud"}) root.then(toggle(name,run));
+        root.then(CommandTree.<S>toggle("roundchat",run).executes(ctx->run.applyAsInt("roundchat status"))
+            .then(LiteralArgumentBuilder.<S>literal("status").executes(ctx->run.applyAsInt("roundchat status"))));
         LiteralArgumentBuilder<S> game=LiteralArgumentBuilder.literal("game"), test=LiteralArgumentBuilder.literal("test");
         for (GameType type:GameType.values()) {
             if (type==GameType.UNKNOWN) continue;

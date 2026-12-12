@@ -41,6 +41,43 @@
 
 ## ✨ Un panel para toda la partida
 
+### En preparación local · 1.4.10
+
+Se incorporan **12 preguntas nuevas de Trivia** con respuestas confirmadas por el servidor en los nueve registros del **7 al 11 de diciembre de 2026**. El banco llega a **156 preguntas**. Se verifican las **31 rondas** de esos registros, incluidas 16 de Matemáticas, con los niveles que anuncia el servidor. **151 pruebas aprobadas.** [Detalle de preguntas y fuentes](ANALISIS_CHATGAMES_2026_12_07_AL_11_ES.md).
+
+El JAR se prepara dentro del proyecto; la versión instalada continúa siendo **1.4.9** hasta que se solicite reemplazarla. Se conservan tiempos por nivel, perfiles, respuestas personales y el interruptor GG / a. La descarga pública destacada arriba sigue siendo 1.4.3.
+
+### Versión local instalada · 1.4.9
+
+En **G → Inicio** tienes el botón **GG / a: sí/no**, junto al tiempo general. Activa o desactiva los mensajes de final de ronda con un clic. El cambio se guarda al pulsar, se comparte con `/cgedit roundchat on/off/status` y se conserva al reiniciar. Desactivarlo cancela el mensaje pendiente y mantiene las respuestas a los minijuegos. La 1.4.9 está instalada localmente por petición expresa del usuario; su código está incluido en este repositorio.
+
+Bienvenida privada al entrar a un mundo o servidor, con el diseño proporcionado para el proyecto:
+
+```text
+       INFECTION SERVER
+¡Gracias por descargar el mod!
+Autor: Marco035xd
+GitHub: github.com/Marco035xd/ChatGames-Universal-Helper
+G · Abrir menú │ H · Pausar
+```
+
+«INFECTION» aparece blanco y «SERVER» rojo oscuro, ambos en negrita. «Autor» es amarillo y «Marco035xd» rojo claro. Después de **GitHub**, gris, aparece la dirección completa del repositorio en turquesa, subrayada y pulsable. Los atajos son turquesa, «Abrir menú» rojo oscuro y «Pausar» amarillo. El enlace visible omite `https://`; al pulsarlo sigue abriendo el repositorio mediante HTTPS. **Abrir menú** también se puede pulsar: ejecuta el comando local `/cgedit gui` y abre la misma interfaz que G.
+
+Se muestra una vez por conexión, después de cargar el mundo; no se repite al reaparecer o cambiar de dimensión. Solo se añade al chat local y no modifica el contador ni provoca respuestas automáticas.
+
+### Mensajes al finalizar · 1.4.4
+
+Al finalizar una ronda detectada y activa, el mod espera **entre 1.5 y 2 segundos** y envía un único mensaje al chat del servidor:
+
+- **`GG`** si el servidor anuncia como ganador al jugador conectado.
+- **`a`** si gana otro jugador o el servidor anuncia que se agotó el tiempo sin ganador, aunque el mod haya intentado responder.
+
+El mensaje depende del resultado anunciado, no de haber enviado una respuesta. El chat en vivo y el log se deduplican. Pausar, desactivar la categoría, cargar un perfil, desconectarse, cerrar el cliente o detectar otro reto cancela el mensaje pendiente. No genera mensajes al usar el laboratorio o la simulación.
+
+La función está activada inicialmente en esta versión y se controla con `/cgedit roundchat on`, `off` o `status`. «Avisos» sigue controlando solo las notificaciones locales. Los perfiles nuevos guardan el interruptor; los perfiles anteriores conservan su valor actual.
+
+La 1.4.4 se instaló por petición expresa. Las nuevas preparaciones no sustituyen el mod de la instancia hasta que el usuario lo solicite. La descarga publicada destacada arriba sigue siendo 1.4.3.
+
 | 🎛️ Configura a tu ritmo | 📚 Aprende de cada ronda |
 | --- | --- |
 | **Tiempos por dificultad.** Fácil, Media y Difícil en cada minijuego, con intervalos decimales y pasos de 0.1 s. | **Respuestas locales.** Trivia y palabras con datos confirmados y aprendizaje del resultado. |
@@ -193,24 +230,29 @@ El tiempo cuenta desde la recepción del **reto completo**, incluyendo cola y c�
 
 </details>
 
-## 🆕 Ocho preguntas nuevas · 1.4.3
+## 🆕 En preparación: once preguntas nuevas · 1.4.8
 
-Se revisaron **16 rondas completas** de `2026-11-26-2.log.gz`: **11 de Trivia y 5 de Matemáticas**. Se añaden ocho preguntas con la respuesta exacta anunciada por el servidor; tres preguntas de Trivia ya estaban incorporadas. El banco incluido llega a **133 preguntas**.
+Se revisaron **28 rondas** de los archivos del 27 y 28 de noviembre: 14 de Trivia y 14 de Matemáticas. Se incorporan once preguntas con respuesta confirmada; el banco local llega a **144 preguntas**.
 
-| Dificultad | Pregunta | Respuesta |
+| Nivel | Pregunta | Respuesta confirmada |
 | --- | --- | --- |
-| Fácil | ¿Qué color sale al mezclar pintura azul y amarilla? | **Verde** |
-| Experto | ¿Cuántos grados suman los ángulos interiores de un dodecágono plano? | **1800** |
-| Normal | ¿Cuál es la capital de Brasil? | **Brasilia** |
-| Fácil | ¿Cuál es la capital de Ecuador? | **Quito** |
-| Normal | ¿Cuántos grados suman los ángulos interiores de un cuadrilátero plano? | **360** |
-| Fácil | ¿Qué satélite natural orbita la Tierra? | **Luna** |
-| Normal | ¿Cómo se llama el lado opuesto al ángulo recto de un triángulo rectángulo? | **Hipotenusa** |
-| Fácil | ¿Qué figura redonda tiene todos sus puntos a igual distancia del centro? | **Circunferencia** |
+| Experto | ¿Cuántos grados suman los ángulos interiores de un octágono plano? | **1080** |
+| Normal | ¿Cuál es el símbolo químico del sodio? | **Na** |
+| Fácil | ¿Qué documento se utiliza para viajar internacionalmente y acreditar identidad? | **Pasaporte** |
+| Normal | ¿Cómo se llama el proceso por el que una célula se divide en dos células hijas genéticamente iguales? | **Mitosis** |
+| Normal | ¿Cuántos bytes forman un kibibyte? | **1024** |
+| Normal | ¿Cuál es la capital de Colombia? | **Bogotá** |
+| Experto | ¿Cuántas diagonales tiene un dodecágono convexo? | **54** |
+| Experto | ¿Cómo se llama el proceso que produce ARN a partir de ADN? | **Transcripción** |
+| Fácil | ¿Qué tecla se utiliza habitualmente para insertar un espacio al escribir? | **Espacio** |
+| Normal | ¿Quién escribió Hamlet? | **William Shakespeare** |
+| Experto | ¿Qué unidad del SI mide la densidad de flujo magnético? | **Tesla** |
 
-Los cinco problemas matemáticos se resuelven con el motor existente, incluida la expresión experta `(1104 ÷ 12 - 17) × 4 + 512 ÷ 8 → 364`. Las preguntas escritas sobre ángulos y geometría pertenecen a Trivia. No se observan tipos nuevos ni cambios de formato. [Ver análisis y referencias](ANALISIS_CHATGAMES_2026_11_26_2_ES.md).
+Tres rondas de Trivia ya estaban incorporadas y no se duplican. Los catorce problemas matemáticos coinciden con el motor local, incluido `(540 ÷ 9 + 27) × (8 + 7) → 1305`, cuya respuesta se reveló al agotarse el tiempo.
 
-Se mantienen las preguntas anteriores, incluidas bicicleta → 2, Danubio → Europa, Cebra y Piedra de Rosetta. [Análisis de la actualización 1.4.2](ANALISIS_CHATGAMES_2026_11_26_ES.md).
+El aviso **«Terminó el tiempo. Respuesta: …»** cierra la ronda, cancela respuestas pendientes y activa el mensaje `a` cuando está habilitado. [Ver el análisis y las referencias](ANALISIS_CHATGAMES_2026_11_28_ES.md).
+
+La preparación 1.4.8 permanece dentro del proyecto; la descarga publicada sigue siendo 1.4.3. Se mantienen las preguntas anteriores. [Análisis de la base publicada](ANALISIS_CHATGAMES_2026_11_26_2_ES.md).
 
 ## 🆕 Compatible con el nuevo sistema de Infection
 

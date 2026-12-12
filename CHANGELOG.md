@@ -1,3 +1,58 @@
+# 1.4.10 — Doce preguntas de los registros de diciembre
+
+- Añade 12 preguntas distintas con respuestas confirmadas: Decágono, Mitosis, Decamerón, Este, Himalaya, 6, 28, Newton, Glóbulos rojos, MAC, 2 y Roma. El banco pasa de 144 a 156 preguntas.
+- Revisa los nueve logs del 7 al 11 de diciembre: 31 rondas completas, 15 de Trivia y 16 de Matemáticas. Deduplica una pregunta nueva repetida y conserva otras dos que ya estaban incluidas.
+- Reproduce los niveles Fácil, Normal y Experto del servidor, incluidas las operaciones cortas marcadas como Experto; mantiene los tiempos elegidos por el usuario.
+- 151 pruebas JUnit aprobadas, con detección, respuestas, deduplicación, cierre de ronda y conservación de configuraciones, perfiles y archivos personales.
+- JAR 1.4.10 preparado localmente. No sustituye la 1.4.9 instalada; el código se publica en GitHub.
+
+# 1.4.9 — Interruptor GG / a en la GUI
+
+- Añade el botón «GG / a: sí/no» en Inicio, junto al tiempo general. Su estado se destaca cuando está activado.
+- Usa el mismo ajuste y servicio que `/cgedit roundchat on/off/status`; guarda al pulsar y cancela el mensaje pendiente al desactivarlo, conservando las respuestas a los minijuegos.
+- Mantiene los controles dentro de las dos filas existentes para conservar el espacio de las ventanas pequeñas. Si falla el guardado, conserva el estado anterior y muestra un aviso.
+- 148 pruebas JUnit aprobadas, con las comprobaciones existentes de persistencia, perfiles y cancelación de mensajes. Instalado localmente por petición expresa del usuario, reemplazando la 1.4.8 y verificando el SHA-256; se conservan los demás mods y la configuración.
+
+# 1.4.8 — Once preguntas del 28 de noviembre
+
+- Añade 11 preguntas con respuestas confirmadas: 1080, Na, Pasaporte, Mitosis, 1024, Bogotá, 54, Transcripción, Espacio, William Shakespeare y Tesla. El banco llega a 144 preguntas.
+- Revisa 28 rondas en los tres archivos: 14 de Trivia y 14 de Matemáticas. Tres rondas de Trivia ya estaban incorporadas y no se duplican.
+- Reconoce «Terminó el tiempo. Respuesta: …» como cierre sin ganador, recupera la respuesta revelada, cancela pendientes y programa `a` cuando corresponde.
+- Conserva los tiempos, perfiles, bienvenida, enlaces, GG / a y respuestas personales. 148 pruebas JUnit aprobadas.
+- JAR preparado dentro del proyecto; no sustituye la versión 1.4.7 instalada.
+
+# 1.4.7 — En preparación local: enlace más corto
+
+- La bienvenida muestra `github.com/Marco035xd/ChatGames-Universal-Helper`, sin el prefijo `https://`. El destino pulsable conserva HTTPS.
+- Se mantienen los colores, «Abrir menú» pulsable, el resto de funciones y las 133 preguntas. 144 pruebas JUnit aprobadas.
+- JAR preparado dentro del proyecto, sin sustituir la versión instalada.
+
+# 1.4.6 — En preparación local: enlaces de bienvenida
+
+- Muestra la dirección completa del repositorio después de «GitHub:», en turquesa, subrayada y pulsable.
+- «Abrir menú» es pulsable y utiliza el comando local `/cgedit gui`, con la misma apertura diferida que la tecla G. No envía mensajes ni comandos al servidor.
+- Conserva el diseño, los colores y la bienvenida privada una vez por conexión. La dirección se ajusta al ancho del chat.
+- 144 pruebas JUnit aprobadas, incluida la ejecución del comando del enlace sobre el manejador local del menú.
+- JAR preparado en el proyecto; no se sustituye la versión 1.4.5 instalada.
+
+# 1.4.5 — Bienvenida personalizada
+
+- Bienvenida privada al entrar a un mundo o servidor con el diseño proporcionado: «INFECTION» blanco y «SERVER» rojo oscuro, ambos en negrita; agradecimiento blanco; autor amarillo y Marco035xd rojo claro.
+- Cinco líneas con la sangría solicitada. GitHub gris y pulsable, con la dirección del repositorio al pasar el cursor. Atajos turquesa, «Abrir menú» rojo oscuro y «Pausar» amarillo.
+- Se muestra una vez por conexión cuando el mundo ya está disponible. No se repite al reaparecer ni cambiar de dimensión, y se cancela si se abandona la conexión antes de mostrarla. Funciona también con las respuestas pausadas.
+- La bienvenida no se envía al servidor ni inicia retos o altera el contador. 143 pruebas JUnit aprobadas, incluidas las de entrada, reconexión, enlace y aislamiento de los detectores.
+- JAR preparado localmente y posteriormente instalado por petición expresa del usuario. No se ha publicado todavía.
+
+# 1.4.4 — Mensajes al finalizar
+
+- Envía `GG` tras una victoria confirmada del jugador conectado y `a` si gana otro jugador o el servidor anuncia que se agotó el tiempo sin ganador, aunque se haya intentado responder.
+- Espera aleatoria de 1.5 a 2 segundos desde el resultado. Un único mensaje por ronda, con deduplicación entre chat, log y anuncios de premios. Los mensajes no cuentan como respuestas nuevas en las estadísticas.
+- Usa el nombre real del jugador conectado; no requiere configurar el nombre ni confunde otro nombre que comparta un prefijo.
+- Cancela los mensajes pendientes al pausar, desactivar el juego o la función, cargar un perfil, desconectarse, cerrar el cliente o detectar una nueva ronda. No envía mensajes desde simulaciones ni resultados antiguos sin un reto activo.
+- Comandos `/cgedit roundchat on/off/status`, ayuda y persistencia. Los perfiles nuevos incluyen el interruptor; los anteriores conservan el ajuste actual.
+- 139 pruebas JUnit aprobadas, incluidas 19 comprobaciones nuevas de resultados, espera real, pérdidas tras responder, ausencia de respuesta, deduplicación, cancelación, perfiles y fallos de guardado o envío.
+- JAR preparado localmente y posteriormente instalado por petición expresa del usuario. No se ha publicado esta versión todavía.
+
 # 1.4.3 — Ocho preguntas del segundo registro del 26 de noviembre
 
 - Añade ocho preguntas con respuestas confirmadas: mezcla azul y amarilla → Verde; ángulos de un dodecágono → 1800; capital de Brasil → Brasilia; capital de Ecuador → Quito; ángulos de un cuadrilátero → 360; satélite de la Tierra → Luna; lado opuesto al ángulo recto → Hipotenusa; figura equidistante del centro → Circunferencia. El banco llega a 133 preguntas.
