@@ -1,3 +1,9 @@
+# 1.4.11 — Cinco preguntas nuevas de diciembre
+
+- Añade cinco respuestas confirmadas: 60, Próxima Centauri, Buenos Aires, 32 y 111. El banco pasa de 156 a 161 preguntas.
+- Revisa las 15 entradas del ZIP de registros del 7 al 17 de diciembre. Las 12 rondas posteriores al 11 incluyen 6 de Trivia y 6 de Matemáticas. Pasaporte ya estaba incluido.
+- 154 pruebas JUnit aprobadas. Conserva los niveles anunciados, las preferencias, los perfiles y las respuestas personales. JAR preparado en el proyecto sin modificar la instancia de Minecraft.
+
 # 1.4.10 — Doce preguntas de los registros de diciembre
 
 - Añade 12 preguntas distintas con respuestas confirmadas: Decágono, Mitosis, Decamerón, Este, Himalaya, 6, 28, Newton, Glóbulos rojos, MAC, 2 y Roma. El banco pasa de 144 a 156 preguntas.

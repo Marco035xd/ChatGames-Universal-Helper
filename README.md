@@ -41,7 +41,11 @@
 
 ## ✨ Un panel para toda la partida
 
-### En preparación local · 1.4.10
+### En preparación local · 1.4.11
+
+Se incorporan **5 preguntas nuevas de Trivia** con respuestas confirmadas en los registros del **12 al 17 de diciembre de 2026**. El banco llega a **161 preguntas**. **154 pruebas aprobadas.** Se verifican **12 rondas**, incluidas 6 de Matemáticas y una pregunta ya incluida. [Detalle de preguntas y fuentes](ANALISIS_CHATGAMES_2026_12_11_AL_17_ES.md).
+
+### 1.4.10
 
 Se incorporan **12 preguntas nuevas de Trivia** con respuestas confirmadas por el servidor en los nueve registros del **7 al 11 de diciembre de 2026**. El banco llega a **156 preguntas**. Se verifican las **31 rondas** de esos registros, incluidas 16 de Matemáticas, con los niveles que anuncia el servidor. **151 pruebas aprobadas.** [Detalle de preguntas y fuentes](ANALISIS_CHATGAMES_2026_12_07_AL_11_ES.md).
 

@@ -154,5 +154,10 @@
   "¿Qué células de la sangre transportan la mayor parte del oxígeno?": "Glóbulos rojos",
   "¿Cuál es la dirección física de una tarjeta de red, IP o MAC?": "MAC",
   "¿Cuántas diagonales tiene en total un cuadrilátero?": "2",
-  "¿Cuál es la capital de Italia?": "Roma"
+  "¿Cuál es la capital de Italia?": "Roma",
+  "¿Cuántos segundos forman un minuto?": "60",
+  "¿Qué estrella es la más cercana al Sol?": "Próxima Centauri",
+  "¿Cuál es la capital de Argentina?": "Buenos Aires",
+  "¿Cuántos bits tiene una dirección IPv4, 16, 32 o 64?": "32",
+  "¿Cómo se escribe el número decimal 7 en binario?": "111"
 }
