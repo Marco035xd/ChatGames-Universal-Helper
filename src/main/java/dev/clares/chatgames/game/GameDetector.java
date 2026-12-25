@@ -62,6 +62,10 @@ public final class GameDetector {
     private static Optional<Detection> completeMath(String expression) {
         String candidate=expression.replaceAll("(?iu)[,;]?\\s*(?:tienes|you have)\\s+\\d+\\s+(?:segundos|seconds).*$", "").strip()
             .replaceAll("^[`\"‘]|[`\"’]$", "").strip();
+        // The server labels the modulo operator with a trailing "(resto)".
+        if (candidate.contains("%")) {
+            candidate = candidate.replaceFirst("(?iu)\\s*\\(resto\\)$", "");
+        }
         if(!MATH_TEXT.matcher(candidate).matches())return Optional.empty();
         try{MathParser.solve(candidate);return Optional.of(new Detection(GameType.MATH,candidate,DetectionConfidence.HIGH));}
         catch(IllegalArgumentException|ArithmeticException e){return Optional.empty();}

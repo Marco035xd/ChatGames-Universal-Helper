@@ -1,3 +1,9 @@
+# 1.4.12 — Diez preguntas nuevas y operaciones con resto
+
+- Amplía el banco de Trivia de 161 a 171 preguntas. Las nuevas respuestas confirmadas son Cobalto, Europa, Alt F4, O, Uno, Transcripción, Hexágono, Amperio, 15 y Rabat.
+- Reconoce la etiqueta «(resto)» en las operaciones con `%`. El reto `(6 × 8) % 3 (resto)` se resuelve como `0`.
+- Reproduce las 20 rondas completas de los seis registros del 17 al 24 de diciembre de 2026. Incluye 12 de Trivia y 8 de Matemáticas, con una respuesta revelada al agotarse el tiempo.
+
 # 1.4.11 — Cinco preguntas nuevas de diciembre
 
 - Añade cinco respuestas confirmadas: 60, Próxima Centauri, Buenos Aires, 32 y 111. El banco pasa de 156 a 161 preguntas.

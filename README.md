@@ -41,7 +41,11 @@
 
 ## ✨ Un panel para toda la partida
 
-### En preparación local · 1.4.11
+### Trivia · 1.4.12
+
+El banco incluye **171 preguntas**. Las diez nuevas proceden de los anuncios del 24 de diciembre de 2026. Entre ellas están la capital de Marruecos (**Rabat**), el valor hexadecimal de F (**15**) y la unidad de corriente eléctrica (**Amperio**). El mod también reconoce la etiqueta «(resto)» al final de las operaciones con `%`.
+
+### 1.4.11
 
 Se incorporan **5 preguntas nuevas de Trivia** con respuestas confirmadas en los registros del **12 al 17 de diciembre de 2026**. El banco llega a **161 preguntas**. **154 pruebas aprobadas.** Se verifican **12 rondas**, incluidas 6 de Matemáticas y una pregunta ya incluida. [Detalle de preguntas y fuentes](ANALISIS_CHATGAMES_2026_12_11_AL_17_ES.md).
 

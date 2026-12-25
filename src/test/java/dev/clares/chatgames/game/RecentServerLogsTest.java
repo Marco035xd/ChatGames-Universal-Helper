@@ -31,6 +31,9 @@ class RecentServerLogsTest {
                 "2026-12-10-1.log.gz",2,"2026-12-10-2.log.gz",24,"2026-12-11-1.log.gz",0),15,16,6);
             case "1411" -> new Expected(Map.of("2026-12-12-1.log.gz",1,"2026-12-13-1.log.gz",8,
                 "2026-12-15-1.log.gz",1,"2026-12-17-1.log.gz",2),6,6,6);
+            case "1412" -> new Expected(Map.of("2026-12-17-2.log.gz",0,"2026-12-20-1.log.gz",0,
+                "2026-12-22-1.log.gz",0,"2026-12-24-1.log.gz",1,"2026-12-24-2.log.gz",8,
+                "2026-12-24-3.log.gz",11),12,8,7);
             default -> throw new IllegalArgumentException("Unknown corpus: "+version);
         };
     }
@@ -39,7 +42,7 @@ class RecentServerLogsTest {
             return ConfigManager.GSON.fromJson(reader,new TypeToken<List<Round>>(){}.getType());
         }
     }
-    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410","1411"})
+    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410","1411","1412"})
     void completeRoundsKeepTheirConfirmedAnswersAndLevels(String version) throws Exception {
         var settings=new ConfigManager(temp);var trivia=new TriviaSolver(settings.dir());var corpus=rounds(version);
         var expected=expected(version);
@@ -57,7 +60,7 @@ class RecentServerLogsTest {
         }
         assertTrue(trivia.answer("Plata").isEmpty(),"An orphan result must not create a question");
     }
-    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410","1411"})
+    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410","1411","1412"})
     void newBankReachesExistingInstallationsWithoutChangingLevelTimesOrPersonalFiles(String version) throws Exception {
         var settings=new ConfigManager(temp);var c=settings.get();c.enabled=false;c.games.put("trivia",false);
         c.roundChat=false;
@@ -86,7 +89,7 @@ class RecentServerLogsTest {
         assertEquals(729,loaded.get().countdown.totalSeconds());assertFalse(loaded.get().countdown.sound);
         for(var entry:files.entrySet())assertEquals(entry.getValue(),Files.readString(entry.getKey()));
     }
-    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410","1411"})
+    @ParameterizedTest @ValueSource(strings={"141","142","143","148","1410","1411","1412"})
     void liveAndLogCopiesUseTheirLevelIntervalAndServerResultsCancelPendingReplies(String version) throws Exception {
         var settings=new ConfigManager(temp);settings.get().setDelay("",ModConfig.Delay.fixed(60000));
         for(String game:List.of("math","trivia"))for(var level:GameDifficulty.values())
